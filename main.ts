@@ -25,14 +25,24 @@ function validate(posts: string[]): string[] {
     problems.push(`too many posts: ${posts.length} entered, bounty allows up to ${MAX_POSTS}`);
   }
   const seen = new Set<string>();
+  const accounts = new Set<string>();
   for (const url of posts) {
     if (typeof url !== "string" || !STATUS_URL.test(url.trim())) {
       problems.push(`not an X status URL: ${String(url)}`);
       continue;
     }
-    const id = url.trim().match(STATUS_URL)?.[3] ?? url;
+    const match = url.trim().match(STATUS_URL);
+    const account = (match?.[2] ?? "").toLowerCase();
+    const id = match?.[3] ?? url;
+    accounts.add(account);
     if (seen.has(id)) problems.push(`duplicate post: ${url}`);
     seen.add(id);
+  }
+  // The bounty requires every entered post to come from one public account.
+  if (accounts.size > 1) {
+    problems.push(
+      `posts come from ${accounts.size} different X accounts (${[...accounts].join(", ")}); bounty allows one account`,
+    );
   }
   return problems;
 }
@@ -45,9 +55,11 @@ console.log(`Posts entered: ${posts.length} of ${MAX_POSTS}`);
 posts.forEach((url, i) => console.log(`  ${i + 1}. ${url}`));
 
 if (problems.length > 0) {
-  console.log("Problems to fix before submitting:");
+  console.log(`Problems to fix before submitting (${problems.length}):`);
   for (const problem of problems) console.log(`  - ${problem}`);
   if (posts.length > 0) process.exitCode = 1;
 } else {
-  console.log("Entry looks valid: up to 4 unique X post URLs.");
+  console.log(
+    "Entry looks valid: up to 4 unique X post URLs, all from one account.",
+  );
 }

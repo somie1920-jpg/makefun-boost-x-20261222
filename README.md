@@ -1,3 +1,5 @@
+![make.fun](https://make.fun/badge/boost-x-daily-20261222-2000.svg)
+
 # Boost make.fun's newest posts on X — entry
 
 Entry repo for the make.fun bounty
